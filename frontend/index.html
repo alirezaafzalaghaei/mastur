@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mastur</title>
+  <meta name="theme-color" content="#2AABEE">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <!-- Development entry only; production HTML and MASTUR_CONFIG are rendered by index.php. -->
+  <script>
+    window.MASTUR_CONFIG = {
+      storagePrefix: 'mastur:/:',
+      messageMaxStored: 2048,
+      pageSize: 100,
+      maxUploadBytes: 5242880,
+      nameMax: 16,
+      roomNameMax: 50,
+      passwordMin: 6,
+      passwordMax: 200,
+      ttlOptions: [0, 60, 1440, 10080, 43200, 525600],
+      ttlDefault: 1440,
+      ttlMax: 525600,
+      allowRoomCreation: true,
+      allowUploads: true,
+      readOnly: false,
+      adminNote: '',
+      allowedUploadTypes: { image: true, video: false, zip: false, audio: true },
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var prefix = window.MASTUR_CONFIG.storagePrefix;
+        var raw = localStorage.getItem(prefix + 'chat_settings');
+        var s = raw ? JSON.parse(raw) : {};
+        var theme = s.theme || 'system';
+        if (theme === 'system') {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#111824' : '#ffffff');
+        if (s.accent) document.documentElement.setAttribute('data-accent', s.accent);
+        if (s.density) document.documentElement.setAttribute('data-density', s.density);
+        if (s.bubbleStyle) document.documentElement.setAttribute('data-bubble', s.bubbleStyle);
+        if (s.fontScale) document.documentElement.style.setProperty('--font-scale', String(s.fontScale));
+        var language = typeof s.language === 'string' && /^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(s.language) ? s.language : 'en';
+        document.documentElement.lang = language;
+        document.documentElement.dir = /^(ar|ckb|dv|fa|he|ku|ps|sd|ug|ur|yi)(-|$)/i.test(language) ? 'rtl' : 'ltr';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

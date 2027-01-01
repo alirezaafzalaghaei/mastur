@@ -1,0 +1,16 @@
+config.php
+uploads/*
+!uploads/.htaccess
+node_modules/
+frontend/node_modules/
+assets/dist/
+mastur-release.zip
+data/
+.env
+.DS_Store
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal

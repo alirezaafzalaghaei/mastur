@@ -1,0 +1,12 @@
+# Mastur root web-server guard (Apache 2.4+).
+# Blocks direct HTTP access to server internals, development files, and state.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:\.git|app|lib|tests|docker|data|frontend|\.github|node_modules)(?:/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "(?:^\.|\.sql$|\.md$|\.lock$|^config\.php$|^LICENSE$|^package(?:-lock)?\.json$|^build-release\.sh$|^docker-compose\.yml$)">
+    Require all denied
+</FilesMatch>

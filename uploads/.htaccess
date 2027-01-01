@@ -1,0 +1,18 @@
+# Keeps the uploads folder inert (prevents script execution and listing).
+Options -Indexes -ExecCGI
+
+# Turn off the PHP engine if configured for this directory.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+# Uploads are opaque encrypted .bin files: always serve them as binary data.
+SetHandler application/octet-stream
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Block script-ish files and this rules file itself.
+<FilesMatch "\.(php|phtml|phps|phar|cgi|pl|py|rb|sh|shtml|htaccess|htpasswd)$">
+    Require all denied
+</FilesMatch>

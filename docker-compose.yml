@@ -1,0 +1,43 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MASTUR_DB_DRIVER: mysql
+      MASTUR_DB_HOST: db
+      MASTUR_DB_NAME: mastur
+      MASTUR_DB_USER: mastur
+      MASTUR_ADMIN_PASSWORD: ${MASTUR_ADMIN_PASSWORD:-}
+    volumes:
+      - uploads_data:/var/www/html/uploads
+      - mastur_state:/var/lib/mastur
+      - mastur_secrets:/run/mastur:ro
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11
+    entrypoint: ["/bin/sh", "/usr/local/bin/mastur-db-entrypoint.sh"]
+    environment:
+      MYSQL_DATABASE: mastur
+      MYSQL_USER: mastur
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - mastur_secrets:/run/mastur
+      - ./docker/mariadb-entrypoint.sh:/usr/local/bin/mastur-db-entrypoint.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'export MYSQL_ROOT_PASSWORD="$$(cat /run/mastur/root_password)" MARIADB_ROOT_PASSWORD="$$(cat /run/mastur/root_password)" MYSQL_PWD="$$(cat /run/mastur/root_password)"; healthcheck.sh --connect --innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  uploads_data:
+  mastur_state:
+  mastur_secrets:

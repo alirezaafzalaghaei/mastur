@@ -1,0 +1,14 @@
+.git
+.github
+.DS_Store
+*.log
+.env
+config.php
+data
+uploads/*
+!uploads/.htaccess
+frontend/node_modules
+frontend/tests
+tests
+assets/dist
+mastur-release.zip
